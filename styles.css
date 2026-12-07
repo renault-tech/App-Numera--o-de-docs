@@ -821,3 +821,38 @@ html.dark body { -webkit-font-smoothing: auto; -moz-osx-font-smoothing: auto; }
         -webkit-backdrop-filter: none; backdrop-filter: none;
     }
 }
+
+/* ===== Liquid Glass — paridade com a Central (07/12/2026) =====
+   Fundo gelo (sem manchas douradas), marca da Prefeitura bem suave atrás do vidro, avisos (toast) no canto inferior direito,
+   título revelado por máscara e DESEMPENHO: sem `backdrop-filter` em cartões grandes (refaz o desfoque a cada quadro ao rolar/animar;
+   medido na Central: ~65 ms → ~17 ms por quadro). O desfoque fica na barra lateral, nas janelas e no login (poucos e parados). */
+:root { --blur: none; }
+html:not(.dark):not(.estilo-classico) {
+    --bg: linear-gradient(180deg, #e3e9f1 0%, #d6dee9 100%);
+    --glass: rgba(255, 255, 255, 0.66);
+}
+html.dark:not(.estilo-classico) { --glass: rgba(24, 38, 62, 0.62); }
+.blob--3 { display: none; }
+.card, .doc-card, .table-card { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+body::before {
+    content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    background: url("marca-fundo.png") no-repeat center 52% / min(88vmin, 860px) auto; opacity: 0.1; filter: saturate(0.85);
+}
+html.dark body::before { opacity: 0.07; filter: saturate(0.7) brightness(0.9); }
+@media print { body::before { display: none; } }
+
+.notification-root { align-items: flex-end; justify-content: flex-end; max-width: none; margin: 0; padding: 0 16px 16px; }
+.toast { width: min(22rem, 100%); transform: translateY(14px) scale(0.97); transition: opacity .25s ease, transform .35s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.toast--visible { transform: none; }
+.toast--leaving { transform: translateY(10px); }
+
+@keyframes revela-mascara { from { -webkit-mask-position: 100% 0; mask-position: 100% 0; opacity: 0.2; } to { -webkit-mask-position: 0 0; mask-position: 0 0; opacity: 1; } }
+.page-title {
+    -webkit-mask-image: linear-gradient(90deg, #000 45%, transparent 55%); mask-image: linear-gradient(90deg, #000 45%, transparent 55%);
+    -webkit-mask-size: 260% 100%; mask-size: 260% 100%;
+    animation: revela-mascara 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.05s both;
+}
+@media (prefers-reduced-motion: reduce) {
+    .page-title { animation: none; -webkit-mask-image: none; mask-image: none; }
+    .toast { transition: opacity .2s ease; transform: none; }
+}
